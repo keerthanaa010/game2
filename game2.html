@@ -1,0 +1,1479 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ULTIMATE WORLD | 3D Gaming Arena</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+:root{
+ --bg:#070b16;
+ --panel:#111a2d;
+ --panel2:#192741;
+ --cyan:#00e5ff;
+ --purple:#8b5cf6;
+ --gold:#ffc857;
+ --white:#f8fafc;
+ --muted:#94a3b8;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+ background:var(--bg);
+ color:var(--white);
+ font-family:Inter,sans-serif;
+ overflow-x:hidden;
+}
+button{cursor:pointer;font-family:inherit}
+header{
+ height:75px;
+ background:#0c1324;
+ border-bottom:1px solid #26334d;
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ padding:0 5%;
+ position:sticky;
+ top:0;
+ z-index:50;
+}
+.logo{
+ font-family:Orbitron;
+ color:var(--cyan);
+ font-weight:900;
+ font-size:19px;
+ letter-spacing:2px;
+}
+.nav{display:flex;gap:22px;align-items:center}
+.nav button{
+ color:#aab8cb;
+ background:none;
+ border:0;
+ font-weight:600;
+}
+.nav button:hover{color:var(--cyan)}
+.player{
+ display:flex;
+ gap:13px;
+ align-items:center;
+ font-size:12px;
+}
+.avatar{
+ width:38px;height:38px;
+ display:grid;place-items:center;
+ background:linear-gradient(135deg,#2563eb,#9333ea);
+ border-radius:50%;
+ font-size:19px;
+}
+.gold{color:var(--gold)}
+.container{max-width:1400px;margin:auto;padding:30px 22px}
+.hero{
+ min-height:300px;
+ border-radius:22px;
+ padding:45px;
+ position:relative;
+ overflow:hidden;
+ background:
+ radial-gradient(circle at 85% 40%,#713bdc99,transparent 35%),
+ linear-gradient(120deg,#142b4b,#11152d);
+ border:1px solid #33445d;
+}
+.hero:after{
+ content:"";
+ position:absolute;
+ width:350px;height:350px;
+ border:1px solid #ffffff17;
+ border-radius:50%;
+ right:8%;top:-20px;
+ box-shadow:0 0 100px #00d9ff18;
+}
+.hero h1{
+ font-family:Orbitron;
+ font-size:clamp(28px,5vw,49px);
+ margin-bottom:16px;
+ position:relative;z-index:1;
+}
+.hero h1 span{color:var(--cyan)}
+.hero p{
+ color:#b6c5d9;
+ max-width:600px;
+ line-height:1.8;
+ position:relative;z-index:1;
+}
+.hero-buttons{margin-top:22px;position:relative;z-index:2}
+.btn{
+ background:linear-gradient(110deg,#7137e8,#2563eb);
+ border:0;color:white;
+ padding:12px 20px;
+ border-radius:8px;
+ font-weight:700;
+ transition:.25s;
+ margin:5px 3px;
+}
+.btn:hover{transform:translateY(-3px);filter:brightness(1.2)}
+.btn.goldbtn{background:linear-gradient(110deg,#d97706,#facc15);color:#171717}
+.btn.dark{background:#293954}
+.stats{
+ display:flex;gap:12px;flex-wrap:wrap;
+ margin-top:25px;
+ position:relative;z-index:2;
+}
+.stat{
+ background:#ffffff0b;
+ border:1px solid #ffffff20;
+ border-radius:10px;
+ padding:12px 17px;
+ min-width:110px;
+}
+.stat small{display:block;color:var(--muted);margin-bottom:5px}
+.stat strong{font-family:Orbitron;color:var(--cyan);font-size:20px}
+.title{
+ font-family:Orbitron;
+ font-size:19px;
+ margin:32px 0 18px;
+}
+.games{
+ display:grid;
+ grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:20px;
+}
+.card{
+ background:var(--panel);
+ border:1px solid #293b58;
+ border-radius:17px;
+ overflow:hidden;
+ transition:.3s;
+}
+.card:hover{
+ transform:translateY(-7px);
+ border-color:var(--cyan);
+ box-shadow:0 15px 40px #00d9ff17;
+}
+.game-art{
+ height:190px;
+ display:grid;
+ place-items:center;
+ font-size:85px;
+ position:relative;
+ overflow:hidden;
+}
+.race-art{background:linear-gradient(140deg,#172f52,#101a30)}
+.ttt-art{background:linear-gradient(140deg,#49236e,#17284e)}
+.snake-art{background:linear-gradient(140deg,#104a42,#15253d)}
+.game-art:after{
+ content:"";
+ position:absolute;
+ width:180px;height:180px;
+ border:1px solid #ffffff20;
+ border-radius:50%;
+}
+.card-content{padding:20px}
+.card-content h3{font-family:Orbitron;font-size:16px;margin-bottom:10px}
+.card-content p{color:var(--muted);font-size:12px;line-height:1.7;min-height:42px}
+.card-footer{display:flex;justify-content:space-between;align-items:center;margin-top:13px}
+.difficulty{color:var(--gold);font-size:11px}
+.game-screen{
+ display:none;
+ background:var(--panel);
+ border:1px solid #33445e;
+ border-radius:18px;
+ margin-top:30px;
+ padding:20px;
+}
+.game-screen.active{display:block}
+.game-heading{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ flex-wrap:wrap;
+ gap:12px;
+ margin-bottom:18px;
+}
+.game-heading h2{font-family:Orbitron;color:var(--cyan);font-size:20px}
+.hud{
+ display:flex;gap:10px;flex-wrap:wrap;
+ margin:15px 0;
+}
+.hud-box{
+ background:#0a1425;
+ border:1px solid #2b405e;
+ border-radius:9px;
+ padding:11px 16px;
+ font-size:12px;
+}
+.hud-box strong{color:var(--cyan);font-size:17px;display:block;margin-top:5px}
+.stage{
+ background:#081322;
+ border:1px solid #263b59;
+ border-radius:13px;
+ overflow:hidden;
+ position:relative;
+}
+#raceCanvas,#snakeCanvas{
+ width:100%;
+ height:480px;
+ display:block;
+}
+.control-row{
+ display:flex;justify-content:center;
+ flex-wrap:wrap;gap:10px;
+ margin-top:15px;
+}
+.control-row button{
+ background:#263b58;color:white;
+ border:1px solid #526783;
+ border-radius:9px;padding:13px 18px;
+}
+.control-row button:active{background:#6943bd}
+select,input{
+ background:#182944;
+ border:1px solid #3b506d;
+ color:white;padding:11px;
+ border-radius:8px;
+}
+.status{text-align:center;color:var(--gold);margin:15px 0;min-height:22px}
+.board{
+ display:grid;
+ grid-template-columns:repeat(3,95px);
+ justify-content:center;
+ gap:10px;
+ margin:25px auto;
+}
+.cell{
+ height:95px;
+ background:#172b47;
+ border:1px solid #3b5375;
+ border-radius:12px;
+ color:var(--cyan);
+ font-size:48px;
+ font-weight:900;
+ transition:.2s;
+}
+.cell:hover{background:#253e61}
+.cell.win{background:#155c54;box-shadow:0 0 20px #00ffaa55}
+.tic-settings{text-align:center}
+footer{text-align:center;color:#718096;padding:35px;font-size:12px}
+@media(max-width:850px){
+ .games{grid-template-columns:repeat(2,1fr)}
+ .nav{display:none}
+}
+@media(max-width:550px){
+ .games{grid-template-columns:1fr}
+ .hero{padding:27px 20px}
+ .container{padding:18px 12px}
+ #raceCanvas,#snakeCanvas{height:350px}
+ .board{grid-template-columns:repeat(3,75px)}
+ .cell{height:75px;font-size:38px}
+ header{padding:0 12px}
+ .logo{font-size:13px}
+ .player{gap:6px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="logo">⚡ ULTIMATE WORLD</div>
+
+ <nav class="nav">
+  <button onclick="goHome()">HOME</button>
+  <button onclick="goGames()">GAMES</button>
+  <button onclick="showLeaderboard()">LEADERBOARD</button>
+  <button onclick="showSettings()">SETTINGS</button>
+ </nav>
+
+ <div class="player">
+  <div class="avatar">👑</div>
+  <span id="playerName">PLAYER</span>
+  <span class="gold">🪙 <b id="coins">100</b></span>
+  <span>LV <b id="level">1</b></span>
+ </div>
+</header>
+
+<main class="container">
+
+<section class="hero" id="home">
+ <h1>ENTER THE <span>GAMING UNIVERSE</span></h1>
+ <p>
+  Play Beyond Limits. Experience the Extraordinary.
+  Race through incredible cities, challenge your intelligence
+  and explore the world of 3D gaming.
+ </p>
+
+ <div class="hero-buttons">
+  <button class="btn goldbtn" onclick="goGames()">EXPLORE GAMES →</button>
+  <button class="btn dark" onclick="editPlayer()">EDIT PROFILE</button>
+ </div>
+
+ <div class="stats">
+  <div class="stat"><small>PLAYER LEVEL</small><strong id="level2">1</strong></div>
+  <div class="stat"><small>TOTAL XP</small><strong id="xp">0</strong></div>
+  <div class="stat"><small>GAMES PLAYED</small><strong id="played">0</strong></div>
+  <div class="stat"><small>ACHIEVEMENTS</small><strong id="achievements">0</strong></div>
+ </div>
+</section>
+
+<h2 class="title" id="gamesTitle">SELECT YOUR GAME</h2>
+
+<section class="games">
+
+ <article class="card">
+  <div class="game-art race-art">🏎️</div>
+  <div class="card-content">
+   <h3>3D CAR RACING</h3>
+   <p>Drive through a 3D city, avoid traffic and experience high-speed racing.</p>
+   <div class="card-footer">
+    <span class="difficulty">★ ADVANCED</span>
+    <button class="btn" onclick="openGame('race')">PLAY NOW →</button>
+   </div>
+  </div>
+ </article>
+
+ <article class="card">
+  <div class="game-art ttt-art">⭕</div>
+  <div class="card-content">
+   <h3>TIC TAC TOE</h3>
+   <p>Challenge friends or battle an intelligent AI opponent.</p>
+   <div class="card-footer">
+    <span class="difficulty">★ STRATEGY</span>
+    <button class="btn" onclick="openGame('ttt')">PLAY NOW →</button>
+   </div>
+  </div>
+ </article>
+
+ <article class="card">
+  <div class="game-art snake-art">🐍</div>
+  <div class="card-content">
+   <h3>3D SNAKE WORLD</h3>
+   <p>Control a growing 3D snake, collect energy and survive the arena.</p>
+   <div class="card-footer">
+    <span class="difficulty">★ SURVIVAL</span>
+    <button class="btn" onclick="openGame('snake')">PLAY NOW →</button>
+   </div>
+  </div>
+ </article>
+
+</section>
+
+<!-- RACING -->
+
+<section class="game-screen" id="race">
+
+ <div class="game-heading">
+  <h2>🏎️ 3D CITY RACING</h2>
+  <button class="btn dark" onclick="goHome()">← DASHBOARD</button>
+ </div>
+
+ <div class="hud">
+  <div class="hud-box">SPEED<strong><span id="speed">0</span> KM/H</strong></div>
+  <div class="hud-box">DISTANCE<strong id="distance">0 M</strong></div>
+  <div class="hud-box">SCORE<strong id="raceScore">0</strong></div>
+  <div class="hud-box">NITRO<strong id="nitroValue">100%</strong></div>
+ </div>
+
+ <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+  <select id="raceMode">
+   <option value="free">Free Drive</option>
+   <option value="traffic">City Traffic</option>
+   <option value="time">Time Trial</option>
+  </select>
+  <select id="carColor" onchange="changeCarColor(this.value)">
+   <option value="#e11d48">Red Sports Car</option>
+   <option value="#2563eb">Blue Supercar</option>
+   <option value="#facc15">Yellow Racing Car</option>
+   <option value="#f8fafc">White Luxury Car</option>
+   <option value="#16a34a">Green SUV</option>
+  </select>
+ </div>
+
+ <div class="stage">
+  <canvas id="raceCanvas"></canvas>
+ </div>
+
+ <div class="control-row">
+  <button id="left">⬅ LEFT</button>
+  <button id="accelerate">▲ ACCELERATE</button>
+  <button id="brake">▼ BRAKE</button>
+  <button id="right">RIGHT ➡</button>
+  <button id="nitro">⚡ NITRO</button>
+ </div>
+
+ <div class="control-row">
+  <button class="btn goldbtn" onclick="startRace()">START / RESTART</button>
+  <button class="btn dark" onclick="pauseRace()">PAUSE / RESUME</button>
+ </div>
+
+ <div class="status" id="raceStatus">Choose a mode and start driving.</div>
+
+ <p style="text-align:center;color:#94a3b8;font-size:12px">
+  Keyboard: W / ↑ Accelerate | S / ↓ Brake | A / ← Left | D / → Right | Shift Nitro
+ </p>
+
+</section>
+
+<!-- TIC TAC TOE -->
+
+<section class="game-screen" id="ttt">
+
+ <div class="game-heading">
+  <h2>⭕ TIC TAC TOE ARENA</h2>
+  <button class="btn dark" onclick="goHome()">← DASHBOARD</button>
+ </div>
+
+ <div class="tic-settings">
+  <select id="tttMode" onchange="resetTTT()">
+   <option value="ai">Player vs Computer</option>
+   <option value="pvp">Player vs Player</option>
+  </select>
+
+  <select id="aiLevel">
+   <option value="easy">Easy AI</option>
+   <option value="medium">Medium AI</option>
+   <option value="hard">Hard AI</option>
+   <option value="impossible">Impossible AI</option>
+  </select>
+ </div>
+
+ <div class="hud" style="justify-content:center">
+  <div class="hud-box">PLAYER X<strong id="xWins">0</strong></div>
+  <div class="hud-box">PLAYER O<strong id="oWins">0</strong></div>
+  <div class="hud-box">DRAWS<strong id="draws">0</strong></div>
+ </div>
+
+ <div class="status" id="tttStatus">Player X's turn</div>
+
+ <div class="board" id="board"></div>
+
+ <div class="control-row">
+  <button class="btn goldbtn" onclick="resetTTT()">NEW MATCH</button>
+  <button class="btn dark" onclick="undoTTT()">UNDO MOVE</button>
+ </div>
+
+</section>
+
+<!-- SNAKE -->
+
+<section class="game-screen" id="snake">
+
+ <div class="game-heading">
+  <h2>🐍 3D SNAKE WORLD</h2>
+  <button class="btn dark" onclick="goHome()">← DASHBOARD</button>
+ </div>
+
+ <div class="hud">
+  <div class="hud-box">SCORE<strong id="snakeScore">0</strong></div>
+  <div class="hud-box">LENGTH<strong id="snakeLength">3</strong></div>
+  <div class="hud-box">BEST<strong id="snakeBest">0</strong></div>
+  <div class="hud-box">SPEED<strong id="snakeSpeed">1</strong></div>
+ </div>
+
+ <div class="stage">
+  <canvas id="snakeCanvas"></canvas>
+ </div>
+
+ <div class="control-row">
+  <button onclick="snakeDirection('up')">⬆</button>
+ </div>
+ <div class="control-row">
+  <button onclick="snakeDirection('left')">⬅</button>
+  <button onclick="snakeDirection('down')">⬇</button>
+  <button onclick="snakeDirection('right')">➡</button>
+ </div>
+
+ <div class="control-row">
+  <button class="btn goldbtn" onclick="startSnake()">START / RESTART</button>
+  <button class="btn dark" onclick="pauseSnake()">PAUSE / RESUME</button>
+ </div>
+
+ <div class="status" id="snakeStatus">Collect glowing energy orbs to grow.</div>
+
+ <p style="text-align:center;color:#94a3b8;font-size:12px">
+  Keyboard: Arrow keys / WASD | Space: Pause
+ </p>
+
+</section>
+
+</main>
+
+<footer>
+ ULTIMATE WORLD © 2026 | PLAY BEYOND LIMITS
+</footer>
+
+<script>
+
+// ======================================
+// GLOBAL PLAYER SYSTEM
+// ======================================
+
+let data=JSON.parse(localStorage.getItem("uwSave")||"{}");
+
+let player={
+ name:data.name||"PLAYER",
+ coins:data.coins??100,
+ xp:data.xp??0,
+ played:data.played??0,
+ achievements:data.achievements??0,
+ raceBest:data.raceBest??0,
+ snakeBest:data.snakeBest??0,
+ xWins:data.xWins??0,
+ oWins:data.oWins??0,
+ draws:data.draws??0,
+ daily:data.daily||""
+};
+
+function save(){
+ localStorage.setItem("uwSave",JSON.stringify(player));
+ updateUI();
+}
+
+function updateUI(){
+ let level=Math.floor(player.xp/100)+1;
+ document.getElementById("playerName").textContent=player.name;
+ document.getElementById("coins").textContent=player.coins;
+ document.getElementById("level").textContent=level;
+ document.getElementById("level2").textContent=level;
+ document.getElementById("xp").textContent=player.xp;
+ document.getElementById("played").textContent=player.played;
+ document.getElementById("achievements").textContent=player.achievements;
+ document.getElementById("xWins").textContent=player.xWins;
+ document.getElementById("oWins").textContent=player.oWins;
+ document.getElementById("draws").textContent=player.draws;
+ document.getElementById("snakeBest").textContent=player.snakeBest;
+}
+
+function reward(coins,xp=20){
+ player.coins+=coins;
+ player.xp+=xp;
+ player.played++;
+ save();
+}
+
+function editPlayer(){
+ let n=prompt("Enter your player name:",player.name);
+ if(n&&n.trim()){
+  player.name=n.trim().slice(0,20);
+  save();
+ }
+}
+
+function openGame(id){
+ document.querySelectorAll(".game-screen").forEach(e=>e.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+ window.scrollTo({top:0,behavior:"smooth"});
+
+ if(id==="race")initRace();
+ if(id==="snake")initSnake();
+}
+
+function goHome(){
+ stopRace();
+ stopSnake();
+ document.querySelectorAll(".game-screen").forEach(e=>e.classList.remove("active"));
+ window.scrollTo({top:0,behavior:"smooth"});
+ save();
+}
+
+function goGames(){
+ document.getElementById("gamesTitle").scrollIntoView({behavior:"smooth"});
+}
+
+function showLeaderboard(){
+ alert(
+ "🏆 YOUR GAMING STATISTICS\n\n"+
+ "Racing best: "+player.raceBest+"\n"+
+ "Snake best: "+player.snakeBest+"\n"+
+ "Tic Tac Toe wins: "+player.xWins
+ );
+}
+
+function showSettings(){
+ let sound=confirm("Enable game sounds?");
+ soundEnabled=sound;
+}
+
+// ======================================
+// SOUND SYSTEM
+// ======================================
+
+let soundEnabled=true;
+let audioContext;
+
+function sound(freq=440,duration=.1,type="sine"){
+ if(!soundEnabled)return;
+ try{
+  audioContext ||=new(window.AudioContext||window.webkitAudioContext)();
+  let osc=audioContext.createOscillator();
+  let gain=audioContext.createGain();
+  osc.type=type;
+  osc.frequency.value=freq;
+  gain.gain.setValueAtTime(.08,audioContext.currentTime);
+  gain.gain.exponentialRampToValueAtTime(.001,audioContext.currentTime+duration);
+  osc.connect(gain);
+  gain.connect(audioContext.destination);
+  osc.start();
+  osc.stop(audioContext.currentTime+duration);
+ }catch(e){}
+}
+
+// ======================================
+// 3D RACING GAME
+// ======================================
+
+let raceScene,raceCamera,raceRenderer;
+let raceCar;
+let raceTraffic=[];
+let raceCoins=[];
+let raceFrame=null;
+let raceActive=false;
+let racePaused=false;
+let raceSpeed=0;
+let raceDistance=0;
+let racePoints=0;
+let nitro=100;
+let carX=0;
+let raceKeys={};
+let raceLast=0;
+let raceTime=0;
+let raceClaimed=false;
+
+function makeBox(scene,x,y,z,w,h,d,color){
+ let obj=new THREE.Mesh(
+  new THREE.BoxGeometry(w,h,d),
+  new THREE.MeshStandardMaterial({color,roughness:.65})
+ );
+ obj.position.set(x,y,z);
+ scene.add(obj);
+ return obj;
+}
+
+function initRace(){
+ if(raceRenderer){
+  resizeRace();
+  return;
+ }
+
+ const canvas=document.getElementById("raceCanvas");
+
+ raceScene=new THREE.Scene();
+ raceScene.background=new THREE.Color(0x88bde0);
+ raceScene.fog=new THREE.Fog(0x88bde0,35,180);
+
+ raceCamera=new THREE.PerspectiveCamera(65,1,.1,300);
+ raceCamera.position.set(0,6,11);
+
+ raceRenderer=new THREE.WebGLRenderer({canvas,antialias:true});
+ raceRenderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
+ raceRenderer.shadowMap.enabled=true;
+
+ raceScene.add(new THREE.HemisphereLight(0xffffff,0x34445a,2));
+
+ let sun=new THREE.DirectionalLight(0xffffff,2);
+ sun.position.set(-20,35,15);
+ sun.castShadow=true;
+ raceScene.add(sun);
+
+ // Grass ground
+ let ground=new THREE.Mesh(
+  new THREE.PlaneGeometry(300,350),
+  new THREE.MeshStandardMaterial({color:0x34734b})
+ );
+ ground.rotation.x=-Math.PI/2;
+ ground.position.y=-.2;
+ raceScene.add(ground);
+
+ // Road
+ let road=makeBox(raceScene,0,-.05,-100,13,.15,280,0x30343a);
+
+ // Road edges
+ makeBox(raceScene,-6.7,.04,-100,.4,.2,280,0xd4d4d4);
+ makeBox(raceScene,6.7,.04,-100,.4,.2,280,0xd4d4d4);
+
+ // Lane markings
+ for(let z=30;z>-230;z-=9){
+  makeBox(raceScene,0,.04,z,.14,.04,4,0xffffff);
+  makeBox(raceScene,-4,.04,z,.10,.04,4,0xffffff);
+  makeBox(raceScene,4,.04,z,.10,.04,4,0xffffff);
+ }
+
+ // Buildings and city
+ for(let z=25;z>-230;z-=13){
+  for(let side of [-1,1]){
+   let w=5+Math.random()*6;
+   let h=8+Math.random()*27;
+   let x=side*(12+Math.random()*9);
+   let color=[0x64748b,0x475569,0x334155,0x526579][Math.floor(Math.random()*4)];
+
+   makeBox(raceScene,x,h/2,z,w,h,8,color);
+
+   // Windows
+   for(let row=1;row<h/4;row++){
+    let win=makeBox(raceScene,x,h/2-h*.35+row*2,z+4.04,w*.7,.65,.04,0x91d5ee);
+   }
+
+   // Trees
+   if(Math.random()>.55){
+    makeBox(raceScene,x+side*5,1.2,z, .35,2.4,.35,0x795548);
+    let tree= new THREE.Mesh(
+     new THREE.SphereGeometry(1.7,8,8),
+     new THREE.MeshStandardMaterial({color:0x237a45})
+    );
+    tree.position.set(x+side*5,3,z);
+    raceScene.add(tree);
+   }
+  }
+ }
+
+ // Car group
+ raceCar=new THREE.Group();
+
+ let body=new THREE.Mesh(
+  new THREE.BoxGeometry(1.8,.65,3.4),
+  new THREE.MeshStandardMaterial({color:0xe11d48,metalness:.55,roughness:.3})
+ );
+ body.position.y=.7;
+ body.castShadow=true;
+ raceCar.add(body);
+
+ let cabin=new THREE.Mesh(
+  new THREE.BoxGeometry(1.35,.65,1.65),
+  new THREE.MeshStandardMaterial({color:0x152a43,metalness:.4,roughness:.2})
+ );
+ cabin.position.set(0,1.3,-.25);
+ raceCar.add(cabin);
+
+ for(let x of [-.95,.95]){
+  for(let z of [-1,1]){
+   let wheel=new THREE.Mesh(
+    new THREE.CylinderGeometry(.38,.38,.22,16),
+    new THREE.MeshStandardMaterial({color:0x111111})
+   );
+   wheel.rotation.z=Math.PI/2;
+   wheel.position.set(x,.45,z);
+   raceCar.add(wheel);
+  }
+ }
+
+ raceCar.position.set(0,0,5);
+ raceScene.add(raceCar);
+
+ // Traffic
+ for(let i=0;i<9;i++){
+  let car=makeBox(
+   raceScene,
+   [-4,0,4][i%3],
+   .7,
+   -20-i*21,
+   1.6,1.1,3,
+   [0x2563eb,0xfacc15,0xffffff,0x16a34a][i%4]
+  );
+  raceTraffic.push(car);
+ }
+
+ // Collectibles
+ for(let i=0;i<12;i++){
+  let coin=new THREE.Mesh(
+   new THREE.TorusGeometry(.45,.15,8,20),
+   new THREE.MeshStandardMaterial({color:0xffc928,emissive:0x9c6100})
+  );
+  coin.position.set([-4,0,4][i%3],1.2,-15-i*19);
+  raceScene.add(coin);
+  raceCoins.push(coin);
+ }
+
+ resizeRace();
+ raceLoop();
+}
+
+function resizeRace(){
+ if(!raceRenderer)return;
+ let canvas=document.getElementById("raceCanvas");
+ let w=canvas.clientWidth;
+ let h=canvas.clientHeight;
+ raceRenderer.setSize(w,h,false);
+ raceCamera.aspect=w/h;
+ raceCamera.updateProjectionMatrix();
+}
+
+function changeCarColor(color){
+ if(!raceCar)return;
+ raceCar.children[0].material.color.set(color);
+}
+
+function startRace(){
+ initRace();
+
+ raceActive=true;
+ racePaused=false;
+ raceSpeed=0;
+ raceDistance=0;
+ racePoints=0;
+ raceTime=0;
+ nitro=100;
+ carX=0;
+ raceClaimed=false;
+
+ raceCar.position.x=0;
+
+ raceTraffic.forEach((v,i)=>{
+  v.position.z=-20-i*21;
+ });
+
+ raceCoins.forEach((v,i)=>{
+  v.position.z=-15-i*19;
+ });
+
+ document.getElementById("raceStatus").textContent="🏁 Race started!";
+ updateRaceHUD();
+}
+
+function stopRace(){
+ raceActive=false;
+}
+
+function pauseRace(){
+ if(!raceActive)return;
+ racePaused=!racePaused;
+ document.getElementById("raceStatus").textContent=
+ racePaused?"Race paused":"Race resumed";
+}
+
+function updateRaceHUD(){
+ document.getElementById("speed").textContent=Math.floor(raceSpeed);
+ document.getElementById("distance").textContent=Math.floor(raceDistance)+" M";
+ document.getElementById("raceScore").textContent=Math.floor(racePoints);
+ document.getElementById("nitroValue").textContent=Math.floor(nitro)+"%";
+}
+
+function raceLoop(){
+ raceFrame=requestAnimationFrame(raceLoop);
+
+ if(!raceScene)return;
+
+ let now=performance.now();
+ let dt=Math.min((now-raceLast)/1000,.04)||.016;
+ raceLast=now;
+
+ if(raceActive&&!racePaused){
+
+  let accel=raceKeys.up;
+  let brake=raceKeys.down;
+  let boost=raceKeys.nitro&&nitro>0;
+
+  if(accel)raceSpeed+=50*dt;
+  else raceSpeed-=12*dt;
+
+  if(brake)raceSpeed-=85*dt;
+
+  if(boost){
+   raceSpeed+=55*dt;
+   nitro-=22*dt;
+  }else nitro=Math.min(100,nitro+5*dt);
+
+  raceSpeed=Math.max(0,Math.min(boost?320:230,raceSpeed));
+
+  let steering=(raceKeys.right?1:0)-(raceKeys.left?1:0);
+  carX+=steering*5*dt*(.45+raceSpeed/180);
+  carX=Math.max(-4.8,Math.min(4.8,carX));
+
+  raceCar.position.x=THREE.MathUtils.lerp(raceCar.position.x,carX,.2);
+  raceCar.rotation.z=-steering*.12;
+  raceCar.position.y=.025*Math.sin(now*.018);
+
+  let movement=raceSpeed*dt*.22;
+  raceDistance+=movement;
+  raceTime+=dt;
+
+  raceTraffic.forEach(v=>{
+   v.position.z+=movement*.85;
+
+   if(v.position.z>12){
+    v.position.z=-170-Math.random()*40;
+    v.position.x=[-4,0,4][Math.floor(Math.random()*3)];
+    racePoints+=10;
+   }
+
+   // Collision
+   if(Math.abs(v.position.z-raceCar.position.z)<2.1 &&
+      Math.abs(v.position.x-raceCar.position.x)<1.65){
+    raceSpeed*=.94;
+   }
+  });
+
+  raceCoins.forEach(v=>{
+   v.position.z+=movement;
+   v.rotation.y+=dt*3;
+
+   if(Math.abs(v.position.z-raceCar.position.z)<2 &&
+      Math.abs(v.position.x-raceCar.position.x)<1.5){
+    v.position.z=-200-Math.random()*40;
+    racePoints+=100;
+    sound(850,.15);
+   }
+  });
+
+  raceCamera.position.x=THREE.MathUtils.lerp(raceCamera.position.x,carX*.4,.06);
+  raceCamera.lookAt(carX*.25,1,-15);
+
+  if(raceDistance>=1000&&!raceClaimed){
+   raceClaimed=true;
+   raceActive=false;
+   reward(100,100);
+   document.getElementById("raceStatus").textContent="🏆 Race completed! 100 coins earned.";
+  }
+
+  updateRaceHUD();
+ }
+
+ raceRenderer.render(raceScene,raceCamera);
+}
+
+// Touch and keyboard controls
+
+function holdButton(id,key){
+ let b=document.getElementById(id);
+ b.addEventListener("pointerdown",e=>{
+  e.preventDefault();
+  raceKeys[key]=true;
+ });
+ ["pointerup","pointerleave","pointercancel"].forEach(event=>{
+  b.addEventListener(event,()=>raceKeys[key]=false);
+ });
+}
+
+holdButton("left","left");
+holdButton("right","right");
+holdButton("accelerate","up");
+holdButton("brake","down");
+holdButton("nitro","nitro");
+
+window.addEventListener("keydown",e=>{
+ if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].includes(e.key))e.preventDefault();
+
+ if(e.key==="ArrowUp"||e.key.toLowerCase()==="w")raceKeys.up=true;
+ if(e.key==="ArrowDown"||e.key.toLowerCase()==="s")raceKeys.down=true;
+ if(e.key==="ArrowLeft"||e.key.toLowerCase()==="a")raceKeys.left=true;
+ if(e.key==="ArrowRight"||e.key.toLowerCase()==="d")raceKeys.right=true;
+ if(e.key==="Shift")raceKeys.nitro=true;
+});
+
+window.addEventListener("keyup",e=>{
+ if(e.key==="ArrowUp"||e.key.toLowerCase()==="w")raceKeys.up=false;
+ if(e.key==="ArrowDown"||e.key.toLowerCase()==="s")raceKeys.down=false;
+ if(e.key==="ArrowLeft"||e.key.toLowerCase()==="a")raceKeys.left=false;
+ if(e.key==="ArrowRight"||e.key.toLowerCase()==="d")raceKeys.right=false;
+ if(e.key==="Shift")raceKeys.nitro=false;
+});
+
+// ======================================
+// TIC TAC TOE WITH MINIMAX AI
+// ======================================
+
+let board=Array(9).fill("");
+let turn="X";
+let gameOver=false;
+let moveHistory=[];
+let tttScore={X:0,O:0,D:0};
+
+const wins=[
+ [0,1,2],[3,4,5],[6,7,8],
+ [0,3,6],[1,4,7],[2,5,8],
+ [0,4,8],[2,4,6]
+];
+
+function drawBoard(){
+ let el=document.getElementById("board");
+ el.innerHTML="";
+
+ board.forEach((v,i)=>{
+  let b=document.createElement("button");
+  b.className="cell";
+  b.textContent=v;
+  if(v==="X")b.style.color="#00e5ff";
+  if(v==="O")b.style.color="#c084fc";
+  b.onclick=()=>makeMove(i);
+  el.appendChild(b);
+ });
+
+ document.getElementById("tttStatus").textContent=
+ gameOver?"Match completed":turn+"'s turn";
+}
+
+function winner(b){
+ for(let line of wins){
+  if(b[line[0]]&&b[line[0]]===b[line[1]]&&b[line[1]]===b[line[2]]){
+   return {player:b[line[0]],line};
+  }
+ }
+ return null;
+}
+
+function makeMove(i){
+ if(board[i]||gameOver)return;
+
+ if(document.getElementById("tttMode").value==="ai"&&turn==="O")return;
+
+ move(i);
+ if(!gameOver&&turn==="O"&&document.getElementById("tttMode").value==="ai"){
+  setTimeout(aiMove,350);
+ }
+}
+
+function move(i){
+ board[i]=turn;
+ moveHistory.push(i);
+ sound(turn==="X"?500:650,.1);
+
+ let win=winner(board);
+
+ if(win){
+  gameOver=true;
+  tttScore[win.player]++;
+  if(win.player==="X"){
+   player.xWins++;
+   reward(30,30);
+  }else player.oWins++;
+
+  save();
+
+  document.getElementById("tttStatus").textContent=
+  "🏆 PLAYER "+win.player+" WINS!";
+
+  drawBoard();
+
+  win.line.forEach(index=>{
+   document.querySelectorAll(".cell")[index].classList.add("win");
+  });
+  sound(850,.35);
+  return;
+ }
+
+ if(board.every(v=>v)){
+  gameOver=true;
+  tttScore.D++;
+  player.draws++;
+  save();
+  document.getElementById("tttStatus").textContent="IT'S A DRAW!";
+  drawBoard();
+  return;
+ }
+
+ turn=turn==="X"?"O":"X";
+ drawBoard();
+}
+
+function aiMove(){
+ if(gameOver)return;
+
+ let level=document.getElementById("aiLevel").value;
+ let index;
+
+ if(level==="impossible"||level==="hard"){
+  index=bestMove(board);
+ }else if(level==="medium"&&Math.random()>.3){
+  index=bestMove(board);
+ }else{
+  let empty=board.map((v,i)=>v===""?i:null).filter(v=>v!==null);
+  index=empty[Math.floor(Math.random()*empty.length)];
+ }
+
+ if(index!==undefined&&index!==null)move(index);
+}
+
+function bestMove(b){
+ let best=-Infinity;
+ let choice=-1;
+
+ for(let i=0;i<9;i++){
+  if(b[i]===""){
+   b[i]="O";
+   let score=minimax(b,0,false);
+   b[i]="";
+
+   if(score>best){
+    best=score;
+    choice=i;
+   }
+  }
+ }
+ return choice;
+}
+
+function minimax(b,depth,isMax){
+ let w=winner(b);
+ if(w){
+  return w.player==="O"?10-depth:depth-10;
+ }
+ if(b.every(v=>v!==""))return 0;
+
+ if(isMax){
+  let best=-Infinity;
+  for(let i=0;i<9;i++){
+   if(!b[i]){
+    b[i]="O";
+    best=Math.max(best,minimax(b,depth+1,false));
+    b[i]="";
+   }
+  }
+  return best;
+ }else{
+  let best=Infinity;
+  for(let i=0;i<9;i++){
+   if(!b[i]){
+    b[i]="X";
+    best=Math.min(best,minimax(b,depth+1,true));
+    b[i]="";
+   }
+  }
+  return best;
+ }
+}
+
+function resetTTT(){
+ board=Array(9).fill("");
+ turn="X";
+ gameOver=false;
+ moveHistory=[];
+ drawBoard();
+}
+
+function undoTTT(){
+ if(!moveHistory.length)return;
+ let n=document.getElementById("tttMode").value==="ai"?Math.min(2,moveHistory.length):1;
+
+ while(n--){
+  board[moveHistory.pop()]="";
+ }
+ turn="X";
+ gameOver=false;
+ drawBoard();
+}
+
+drawBoard();
+
+// ======================================
+// 3D SNAKE GAME
+// ======================================
+
+let snakeScene,snakeCamera,snakeRenderer;
+let snakeBody=[];
+let foodMesh;
+let snakeDirectionValue={x:1,z:0};
+let nextDirection={x:1,z:0};
+let snakeRunning=false;
+let snakePaused=false;
+let snakeFrame=null;
+let snakeClock=0;
+let snakeScore=0;
+let snakeLength=3;
+let snakeBest=player.snakeBest;
+let snakeMode="classic";
+let snakeLast=0;
+let snakeObstacles=[];
+
+const GRID=18;
+const CELL=1;
+
+function initSnake(){
+ if(snakeRenderer){
+  resizeSnake();
+  return;
+ }
+
+ const canvas=document.getElementById("snakeCanvas");
+
+ snakeScene=new THREE.Scene();
+ snakeScene.background=new THREE.Color(0x071b25);
+ snakeScene.fog=new THREE.Fog(0x071b25,20,55);
+
+ snakeCamera=new THREE.PerspectiveCamera(55,1,.1,100);
+ snakeCamera.position.set(0,19,20);
+ snakeCamera.lookAt(0,0,0);
+
+ snakeRenderer=new THREE.WebGLRenderer({canvas,antialias:true});
+ snakeRenderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
+
+ snakeScene.add(new THREE.HemisphereLight(0x77ddff,0x152333,2));
+
+ let light=new THREE.PointLight(0x00e5ff,2,35);
+ light.position.set(0,12,0);
+ snakeScene.add(light);
+
+ // Floor
+ let floor=new THREE.Mesh(
+  new THREE.BoxGeometry(GRID,.3,GRID),
+  new THREE.MeshStandardMaterial({
+   color:0x10283a,
+   metalness:.35,
+   roughness:.65
+  })
+ );
+ floor.position.y=-.3;
+ snakeScene.add(floor);
+
+ // Grid
+ let grid=new THREE.GridHelper(GRID,GRID,0x00e5ff,0x24536b);
+ grid.position.y=-.12;
+ snakeScene.add(grid);
+
+ // Arena borders
+ for(let i=0;i<4;i++){
+  let border=new THREE.Mesh(
+   new THREE.BoxGeometry(i<2?GRID:.2,.45,i<2?.2:GRID),
+   new THREE.MeshStandardMaterial({
+    color:0x7137e8,
+    emissive:0x32117c
+   })
+  );
+  border.position.set(0,.1,i===0?-GRID/2:i===1?GRID/2:0);
+  if(i>=2)border.position.x=i===2?-GRID/2:GRID/2;
+  snakeScene.add(border);
+ }
+
+ // Background decorative pillars
+ for(let i=0;i<12;i++){
+  let pillar=new THREE.Mesh(
+   new THREE.CylinderGeometry(.15,.15,4,8),
+   new THREE.MeshStandardMaterial({
+    color:0x235c7d,
+    emissive:0x06324c
+   })
+  );
+  let a=i*Math.PI/6;
+  pillar.position.set(Math.cos(a)*13,1.5,Math.sin(a)*13);
+  snakeScene.add(pillar);
+ }
+
+ snakeFrame= requestAnimationFrame(snakeLoop);
+ resizeSnake();
+}
+
+function resizeSnake(){
+ if(!snakeRenderer)return;
+ let canvas=document.getElementById("snakeCanvas");
+ let w=canvas.clientWidth;
+ let h=canvas.clientHeight;
+ snakeRenderer.setSize(w,h,false);
+ snakeCamera.aspect=w/h;
+ snakeCamera.updateProjectionMatrix();
+}
+
+function makeSnakePart(x,z,index){
+ let mesh=new THREE.Mesh(
+  new THREE.SphereGeometry(index===0?.48:.39,16,12),
+  new THREE.MeshStandardMaterial({
+   color:index===0?0x00e5ff:0x1679a7,
+   emissive:index===0?0x006f99:0x00304a,
+   metalness:.4,
+   roughness:.3
+  })
+ );
+ mesh.position.set(x,.35,z);
+ snakeScene.add(mesh);
+ return mesh;
+}
+
+function spawnFood(){
+ if(foodMesh)snakeScene.remove(foodMesh);
+
+ let x=Math.floor(Math.random()*GRID)-GRID/2;
+ let z=Math.floor(Math.random()*GRID)-GRID/2;
+
+ while(snakeBody.some(s=>Math.round(s.position.x)===x&&Math.round(s.position.z)===z)){
+  x=Math.floor(Math.random()*GRID)-GRID/2;
+  z=Math.floor(Math.random()*GRID)-GRID/2;
+ }
+
+ foodMesh=new THREE.Mesh(
+  new THREE.IcosahedronGeometry(.35,1),
+  new THREE.MeshStandardMaterial({
+   color:0xffc928,
+   emissive:0xff8c00,
+   emissiveIntensity:1.5
+  })
+ );
+ foodMesh.position.set(x,.45,z);
+ snakeScene.add(foodMesh);
+}
+
+function startSnake(){
+ initSnake();
+
+ snakeRunning=true;
+ snakePaused=false;
+ snakeScore=0;
+ snakeLength=3;
+ snakeClock=0;
+
+ snakeDirectionValue={x:1,z:0};
+ nextDirection={x:1,z:0};
+
+ snakeBody.forEach(s=>snakeScene.remove(s));
+ snakeBody=[];
+
+ for(let i=0;i<3;i++){
+  snakeBody.push(makeSnakePart(-i,0,i));
+ }
+
+ spawnFood();
+ updateSnakeHUD();
+
+ document.getElementById("snakeStatus").textContent="🐍 Game started!";
+}
+
+function stopSnake(){
+ snakeRunning=false;
+}
+
+function pauseSnake(){
+ if(!snakeRunning)return;
+ snakePaused=!snakePaused;
+ document.getElementById("snakeStatus").textContent=
+ snakePaused?"Game paused":"Game resumed";
+}
+
+function snakeDirection(dir){
+ const directions={
+  up:{x:0,z:-1},
+  down:{x:0,z:1},
+  left:{x:-1,z:0},
+  right:{x:1,z:0}
+ };
+
+ let d=directions[dir];
+ if(!d)return;
+
+ if(d.x===-snakeDirectionValue.x&&d.z===-snakeDirectionValue.z)return;
+
+ nextDirection=d;
+}
+
+function updateSnakeHUD(){
+ document.getElementById("snakeScore").textContent=snakeScore;
+ document.getElementById("snakeLength").textContent=snakeLength;
+ document.getElementById("snakeBest").textContent=snakeBest;
+ document.getElementById("snakeSpeed").textContent=
+ (1+Math.floor(snakeScore/50));
+}
+
+function snakeStep(){
+
+ snakeDirectionValue=nextDirection;
+
+ let head=snakeBody[0].position;
+ let nx=Math.round(head.x)+snakeDirectionValue.x;
+ let nz=Math.round(head.z)+snakeDirectionValue.z;
+
+ // Wall collision
+ if(nx<-GRID/2||nx>=GRID/2||nz<-GRID/2||nz>=GRID/2){
+  endSnake();
+  return;
+ }
+
+ // Self collision
+ if(snakeBody.slice(0,-1).some(s=>
+  Math.round(s.position.x)===nx&&
+  Math.round(s.position.z)===nz
+ )){
+  endSnake();
+  return;
+ }
+
+ let newHead=makeSnakePart(nx,nz,0);
+
+ snakeBody.unshift(newHead);
+
+ // Food collection
+ if(foodMesh&&Math.round(foodMesh.position.x)===nx&&Math.round(foodMesh.position.z)===nz){
+  snakeScore+=10;
+  snakeLength++;
+  reward(5,5);
+  sound(800,.12);
+  spawnFood();
+ }else{
+  let tail=snakeBody.pop();
+  snakeScene.remove(tail);
+ }
+
+ updateSnakeHUD();
+}
+
+function endSnake(){
+ snakeRunning=false;
+ sound(150,.5,"triangle");
+
+ if(snakeScore>snakeBest){
+  snakeBest=snakeScore;
+  player.snakeBest=snakeBest;
+  player.achievements++;
+  save();
+ }
+
+ document.getElementById("snakeStatus").textContent=
+ "💀 GAME OVER! Final score: "+snakeScore;
+ updateSnakeHUD();
+}
+
+function snakeLoop(time){
+ snakeFrame=requestAnimationFrame(snakeLoop);
+
+ if(!snakeScene)return;
+
+ let dt=Math.min((time-snakeLast)/1000,.05)||.016;
+ snakeLast=time;
+
+ if(snakeRunning&&!snakePaused){
+
+  snakeClock+=dt;
+
+  let interval=Math.max(.09,.22-snakeScore*.0007);
+
+  if(snakeClock>=interval){
+   snakeClock=0;
+   snakeStep();
+  }
+ }
+
+ if(foodMesh){
+  foodMesh.rotation.y+=dt*2;
+  foodMesh.position.y=.45+Math.sin(time*.004)*.12;
+ }
+
+ // Smooth following camera
+ if(snakeBody.length){
+  let head=snakeBody[0].position;
+
+  snakeCamera.position.x+=(head.x*.35-snakeCamera.position.x)*.025;
+  snakeCamera.position.z+=(head.z*.35+20-snakeCamera.position.z)*.025;
+
+  snakeCamera.lookAt(head.x,0,head.z);
+ }
+
+ snakeRenderer.render(snakeScene,snakeCamera);
+}
+
+window.addEventListener("keydown",e=>{
+ if(e.key==="ArrowUp"||e.key.toLowerCase()==="w")snakeDirection("up");
+ if(e.key==="ArrowDown"||e.key.toLowerCase()==="s")snakeDirection("down");
+ if(e.key==="ArrowLeft"||e.key.toLowerCase()==="a")snakeDirection("left");
+ if(e.key==="ArrowRight"||e.key.toLowerCase()==="d")snakeDirection("right");
+
+ if(e.code==="Space"){
+  if(document.getElementById("snake").classList.contains("active"))pauseSnake();
+ }
+});
+
+// ======================================
+// INITIALIZATION
+// ======================================
+
+updateUI();
+
+</script>
+</body>
+</html>
